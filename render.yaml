@@ -1,0 +1,29 @@
+# Render Blueprint for iShield
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: ishield
+    runtime: node
+    region: frankfurt
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '20'
+      - key: PORT
+        value: '5000'
+      - key: ALLOWED_ORIGINS
+        value: 'https://ishield.onrender.com'
+      - key: CHECK_TIMEOUT_MS
+        value: '8000'
+      # To enable persistent scan history, add your Firebase service-account
+      # key as a secret file on Render and set GOOGLE_APPLICATION_CREDENTIALS
+      # to its mount path, plus FIREBASE_PROJECT_ID. Without these, iShield
+      # stores scans in memory and still works.
+      # - key: GOOGLE_APPLICATION_CREDENTIALS
+      #   sync: false
+      # - key: FIREBASE_PROJECT_ID
+      #   sync: false

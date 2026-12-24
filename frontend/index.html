@@ -288,8 +288,9 @@
 </div>
 
 <script>
-  // Point this at your deployed backend before going live.
-  const API_BASE = "http://localhost:5000";
+  // Same-origin by default: works locally and on any deployed domain where
+  // the backend serves the frontend. Override only if hosting them separately.
+  const API_BASE = window.location.origin;
 
   const urlInput = document.getElementById('urlInput');
   const consentCheck = document.getElementById('consentCheck');

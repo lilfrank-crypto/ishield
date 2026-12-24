@@ -62,6 +62,27 @@ cd backend
 npm test
 ```
 (The test harness starts its own server on port 5099; make sure no server is running on that port.)
+CI runs this automatically on every push/PR via `.github/workflows/test.yml`.
+
+## Deploying
+
+The backend serves both the frontend and the API, so one service hosts everything.
+`API_BASE` uses `window.location.origin`, so no frontend edit is needed when deploying.
+
+- **Render** — click **New → Blueprint** and point at `render.yaml` (or import the repo).
+  The free tier is fine to start. Set `ALLOWED_ORIGINS` to your real domain.
+- **Railway** — import the repo; `railway.json` sets the build/start commands and
+  healthcheck automatically.
+- **Docker** — `docker build -t ishield . && docker run -p 5000:5000 ishield`.
+
+For persistent scan history in production, mount your Firebase service-account key
+as a secret file and set `GOOGLE_APPLICATION_CREDENTIALS` + `FIREBASE_PROJECT_ID`
+in the host's environment. **Never** put the key in the repo or image. Without it,
+scans still work but history is kept in memory only.
+
+> Note: `/admin` and `/api/admin` are restricted to loopback requests by design.
+> On a hosted server they are not reachable remotely. Add real authentication
+> before exposing admin functionality to the internet.
 
 ## Name note
 

@@ -95,7 +95,8 @@
 </div>
 
 <script>
-  const API_BASE = "http://localhost:5000";
+  // Same-origin by default: works locally and on any deployed domain.
+  const API_BASE = window.location.origin;
   const recordsBox = document.getElementById('records');
 
   function escapeHtml(s){
