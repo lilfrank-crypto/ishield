@@ -51,6 +51,8 @@ async function run() {
     env: { ...process.env, PORT: String(PORT), ALLOWED_ORIGINS: '' },
     stdio: 'pipe'
   });
+  // Surface child-process errors so CI failures are diagnosable.
+  server.stderr.on('data', (d) => process.stderr.write(`[server] ${d}`));
 
   let passed = 0;
   let failed = 0;
