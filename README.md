@@ -134,8 +134,11 @@ in the host's environment. **Never** put the key in the repo or image. Without i
 scans still work but history is kept in memory only.
 
 > Note: `/admin` and `/api/admin` are restricted to loopback requests by design.
-> On a hosted server they are not reachable remotely. Add real authentication
-> before exposing admin functionality to the internet.
+> The guard inspects forwarded client IPs (`x-forwarded-for` / `x-real-ip`) so reverse
+> proxies (Vercel, Render, nginx) cannot make remote visitors look local. To enable
+> controlled admin access on a hosted deployment, set `ADMIN_TOKEN` in the host's
+> environment and send `x-admin-token: <token>` with admin requests. Without it, admin
+> is not reachable from the internet.
 
 ## Name note
 
