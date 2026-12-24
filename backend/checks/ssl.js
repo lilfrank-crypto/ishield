@@ -41,7 +41,9 @@ function checkTls(targetUrl) {
  */
 function handshake(host) {
   return new Promise((resolve) => {
-    const socket = tls.connect({ host, port: 443, rejectUnauthorized: false, timeout: TIMEOUT_MS });
+    // SNI (servername) is required for CDN/VirtualHost setups (Vercel, Cloudflare, etc.).
+    // Without it the server returns a default cert and authorized is falsely false.
+    const socket = tls.connect({ host, port: 443, servername: host, rejectUnauthorized: false, timeout: TIMEOUT_MS });
     let done = false;
     const finish = (val) => {
       if (done) return;

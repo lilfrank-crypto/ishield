@@ -100,6 +100,22 @@ async function run() {
       assert.strictEqual(response.statusCode, 403);
     });
 
+    check('admin guard blocks proxied remote client even when socket is loopback', () => {
+      let nextCalled = false;
+      const response = {
+        statusCode: null,
+        status(code) { this.statusCode = code; return this; },
+        json() { return this; }
+      };
+      // Vercel/Render reverse proxy: socket is loopback, but forwarded client is public
+      localOnly({
+        socket: { remoteAddress: '127.0.0.1' },
+        headers: { 'x-forwarded-for': '203.0.113.42' }
+      }, response, () => { nextCalled = true; });
+      assert.strictEqual(nextCalled, false);
+      assert.strictEqual(response.statusCode, 403);
+    });
+
     // Frontend pages are served by the backend.
     const homePage = await fetch(BASE);
     const homeHtml = await homePage.text();
