@@ -4,12 +4,10 @@
  * Uses Firestore only when Firebase Admin credentials are explicitly
  * configured (GOOGLE_APPLICATION_CREDENTIALS pointing to a real key file, or
  * FIRESTORE_EMULATOR_HOST). Otherwise falls back to an in-memory store so the
- * app runs locally with zero setup. Never hardcode a service-account key.
+ * app runs locally or in CI with zero Firebase setup. Never hardcode a key.
  */
 
 const fs = require('fs');
-const { applicationDefault, initializeApp, getApps } = require('firebase-admin/app');
-const { getFirestore } = require('firebase-admin/firestore');
 
 function makeMemoryStore() {
   const records = [];
@@ -50,6 +48,10 @@ let mode = 'memory';
 
 if (credentialsConfigured) {
   try {
+    // Loaded lazily so memory-only environments (local, CI) need no Firebase
+    // Firestore packages at all.
+    const { applicationDefault, initializeApp, getApps } = require('firebase-admin/app');
+    const { getFirestore } = require('firebase-admin/firestore');
     if (!getApps().length) {
       const projectId = process.env.FIREBASE_PROJECT_ID || 'ishield-scanner';
       initializeApp({ credential: applicationDefault(), projectId });
