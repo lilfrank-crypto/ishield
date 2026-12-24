@@ -96,12 +96,48 @@
   .chip{flex:1; background:var(--surface-raised); border:1px solid var(--line); border-radius:4px; padding:12px; text-align:center;}
   .chip .n{font-family:'Oswald',sans-serif; font-size:24px; font-weight:600; color:#EDEFF1;}
   .chip .l{font-size:10.5px; color:var(--steel-dim); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;}
+  .chip.critical .n{color:var(--danger);}
+  .chip.high .n{color:#F08A78;}
+  .chip.medium .n{color:var(--amber);}
+  .chip.ok .n{color:var(--ok);}
+  .filters{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+  .filter-btn{
+    background:transparent; color:var(--steel-dim); border:1px solid var(--line);
+    border-radius:3px; padding:6px 11px; font-size:12px; font-family:'Inter',sans-serif;
+    cursor:pointer; transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .filter-btn:hover{color:#EDEFF1; border-color:var(--steel-dim);}
+  .filter-btn.active{color:#06161C; background:var(--cyan); border-color:var(--cyan); font-weight:600;}
+  .results-count{font-size:12px; color:var(--steel-dim); margin-bottom:10px;}
   .finding{border-left:3px solid var(--line); background:var(--surface-raised); padding:14px 16px; margin-bottom:8px; border-radius:0 4px 4px 0;}
-  .finding.high{border-left-color:var(--danger);}
+  .finding.critical{border-left-color:var(--danger);}
+  .finding.high{border-left-color:#F08A78;}
   .finding.medium{border-left-color:var(--amber);}
   .finding.ok{border-left-color:var(--ok);}
+  .finding.info{border-left-color:var(--cyan);}
   .finding .ftitle{font-weight:500; color:#EDEFF1; font-size:14.5px; margin-bottom:3px;}
+  .finding .fbadge{
+    display:inline-block; font-size:10px; text-transform:uppercase; letter-spacing:0.06em;
+    padding:1px 6px; margin-right:8px; border-radius:2px; vertical-align:1px;
+    background:var(--surface); color:var(--steel-dim); border:1px solid var(--line);
+  }
+  .finding.critical .fbadge{color:var(--danger); border-color:var(--danger);}
+  .finding.high .fbadge{color:#F08A78; border-color:#F08A78;}
+  .finding.medium .fbadge{color:var(--amber); border-color:var(--amber);}
+  .finding.ok .fbadge{color:var(--ok); border-color:var(--ok);}
+  .finding.info .fbadge{color:var(--cyan); border-color:var(--cyan);}
   .finding .fdetail{font-size:13.5px; color:#9BA0A6; line-height:1.5;}
+  .finding .fsolution{font-size:12.5px; color:#A7C6D2; line-height:1.5; margin-top:8px; padding-top:8px; border-top:1px solid var(--line);}
+  .finding .fsolution b{color:var(--cyan); font-weight:600;}
+  .show-more{
+    width:100%; margin-top:10px; padding:10px; background:var(--surface-raised);
+    color:var(--cyan); border:1px solid var(--line); border-radius:3px;
+    font-size:13px; font-family:'Inter',sans-serif; cursor:pointer;
+  }
+  .show-more:hover{border-color:var(--cyan);}
+  .hero-lockup-text{margin-top:20px; text-align:center;}
+  .hero-lockup-text .wordmark{font-family:'Oswald',sans-serif; font-weight:600; font-size:32px; color:#EDEFF1; letter-spacing:0.03em;}
+  .hero-lockup-text .tagline{font-size:12px; color:var(--steel-dim); letter-spacing:0.14em; text-transform:uppercase; margin-top:2px;}
   .hidden{display:none;}
 
   /* services — alternating rows, not a repeated card grid */
@@ -121,14 +157,6 @@
     color:#EDEFF1; line-height:1.45; max-width:760px; border-left:2px solid var(--cyan); padding-left:28px;
   }
   .statement p.follow{color:#9BA0A6; font-size:15px; max-width:620px; margin-top:20px; margin-left:30px; line-height:1.65;}
-
-  /* portfolio */
-  .portfolio{padding:12px 0 96px;}
-  .portfolio h2{font-size:26px; font-weight:600; margin-bottom:32px;}
-  .pf-row{display:flex; justify-content:space-between; align-items:baseline; padding:18px 0; border-top:1px solid var(--line); gap:24px;}
-  .pf-row:last-child{border-bottom:1px solid var(--line);}
-  .pf-name{font-family:'Oswald',sans-serif; font-size:18px; color:#EDEFF1; font-weight:500;}
-  .pf-desc{font-size:14px; color:var(--steel-dim); text-align:right;}
 
   /* contact */
   .contact{padding:12px 0 72px;}
@@ -152,8 +180,6 @@
     .service-row:nth-child(even) .srow-num{text-align:left; order:0;}
     .navlinks{display:none;}
     .statement blockquote{font-size:22px;}
-    .pf-row{flex-direction:column; align-items:flex-start; gap:4px;}
-    .pf-desc{text-align:left;}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto;}
@@ -175,7 +201,6 @@
     <div class="navlinks">
       <a href="#scan">Free Scan</a>
       <a href="#services">Services</a>
-      <a href="#work">Work</a>
       <a href="#contact">Contact</a>
     </div>
     <a href="#scan" class="btn btn-primary">Scan My Site</a>
@@ -191,7 +216,13 @@
       </div>
     </div>
     <div class="hero-art">
-      <img src="./assets/shield-lockup.jpg" alt="iShield by Frank Enterprises logo">
+      <div>
+        <img src="./assets/shield-icon.jpg" alt="iShield cracked shield" style="max-width:240px;">
+        <div class="hero-lockup-text">
+          <div class="wordmark">iSHIELD</div>
+          <div class="tagline">by Frank Enterprises</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -218,7 +249,10 @@
         <div id="results" class="results hidden">
           <p id="meta" class="meta"></p>
           <div id="summary" class="summary-row"></div>
+          <div id="filters" class="filters"></div>
+          <p id="resultsCount" class="results-count"></p>
           <div id="findingsList"></div>
+          <button id="showMore" class="show-more hidden"></button>
         </div>
       </div>
     </div>
@@ -265,13 +299,6 @@
     <p class="follow">We help you launch fast without skipping the parts that protect your customers' data and your reputation.</p>
   </section>
 
-  <section class="portfolio" id="work">
-    <h2>Recent work</h2>
-    <div class="pf-row"><span class="pf-name">ConnectGlobal</span><span class="pf-desc">Social platform with Firebase &amp; M-Pesa</span></div>
-    <div class="pf-row"><span class="pf-name">MarketPulse</span><span class="pf-desc">Real-time trading signal dashboard</span></div>
-    <div class="pf-row"><span class="pf-name">SokoUni</span><span class="pf-desc">Student marketplace app</span></div>
-  </section>
-
   <section class="contact" id="contact">
     <div class="contact-panel">
       <div>
@@ -310,7 +337,16 @@
   const resultsBox = document.getElementById('results');
   const metaBox = document.getElementById('meta');
   const summaryBox = document.getElementById('summary');
+  const filtersBox = document.getElementById('filters');
+  const resultsCount = document.getElementById('resultsCount');
   const findingsList = document.getElementById('findingsList');
+  const showMoreBtn = document.getElementById('showMore');
+
+  const PAGE_SIZE = 60;
+  const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, info: 3, ok: 4, low: 5 };
+  let currentFindings = [];
+  let activeFilter = 'actionable';
+  let visibleCount = PAGE_SIZE;
 
   function updateButtonState(){
     scanBtn.disabled = !(urlInput.value.trim().length > 2 && consentCheck.checked);
@@ -319,11 +355,102 @@
   consentCheck.addEventListener('change', updateButtonState);
 
   function severityClass(sev){
+    if (sev === 'critical') return 'critical';
     if (sev === 'high' || sev === 'error') return 'high';
     if (sev === 'medium') return 'medium';
     if (sev === 'ok') return 'ok';
-    return '';
+    if (sev === 'info') return 'info';
+    return 'low';
   }
+
+  // Findings come from several checks with slightly different key names.
+  function findingTitle(f){
+    return f.title || f.type || f.label || f.check || f.header || f.category || 'Finding';
+  }
+
+  function matchesFilter(f, filter){
+    if (filter === 'all') return true;
+    if (filter === 'actionable') return ['critical','high','medium'].includes(f.severity);
+    if (filter === 'critical') return ['critical','high'].includes(f.severity);
+    return f.severity === filter;
+  }
+
+  function renderFilters(){
+    filtersBox.innerHTML = '';
+    const options = [
+      ['actionable', 'Actionable', currentFindings.filter(f => ['critical','high','medium'].includes(f.severity)).length],
+      ['critical', 'Critical / High', currentFindings.filter(f => ['critical','high'].includes(f.severity)).length],
+      ['medium', 'Medium', currentFindings.filter(f => f.severity === 'medium').length],
+      ['low', 'Low', currentFindings.filter(f => f.severity === 'low').length],
+      ['all', 'All', currentFindings.length]
+    ];
+    options.forEach(([key, label, count]) => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn' + (activeFilter === key ? ' active' : '');
+      btn.textContent = `${label} (${count})`;
+      btn.addEventListener('click', () => {
+        activeFilter = key;
+        visibleCount = PAGE_SIZE;
+        renderFilters();
+        renderFindings();
+      });
+      filtersBox.appendChild(btn);
+    });
+  }
+
+  function renderFindings(){
+    const filtered = currentFindings.filter(f => matchesFilter(f, activeFilter));
+    const shown = filtered.slice(0, visibleCount);
+
+    resultsCount.textContent = `Showing ${shown.length} of ${filtered.length} findings` +
+      (activeFilter === 'actionable' ? ' (use "All" to include low-severity items)' : '');
+
+    findingsList.innerHTML = '';
+    shown.forEach((f) => {
+      const cls = severityClass(f.severity);
+      const el = document.createElement('div');
+      el.className = `finding ${cls}`;
+
+      const title = document.createElement('div');
+      title.className = 'ftitle';
+      const badge = document.createElement('span');
+      badge.className = 'fbadge';
+      badge.textContent = f.severity || 'info';
+      title.appendChild(badge);
+      title.appendChild(document.createTextNode(findingTitle(f)));
+
+      const detail = document.createElement('div');
+      detail.className = 'fdetail';
+      detail.textContent = f.detail || '';
+
+      el.appendChild(title);
+      el.appendChild(detail);
+
+      if (f.solution && f.solution !== 'Review this finding and apply the standard fix for it.') {
+        const solution = document.createElement('div');
+        solution.className = 'fsolution';
+        const b = document.createElement('b');
+        b.textContent = 'Fix: ';
+        solution.appendChild(b);
+        solution.appendChild(document.createTextNode(f.solution));
+        el.appendChild(solution);
+      }
+
+      findingsList.appendChild(el);
+    });
+
+    if (filtered.length > visibleCount) {
+      showMoreBtn.classList.remove('hidden');
+      showMoreBtn.textContent = `Show more (${filtered.length - visibleCount} remaining)`;
+    } else {
+      showMoreBtn.classList.add('hidden');
+    }
+  }
+
+  showMoreBtn.addEventListener('click', () => {
+    visibleCount += PAGE_SIZE;
+    renderFindings();
+  });
 
   scanBtn.addEventListener('click', async () => {
     errorBox.textContent = '';
@@ -350,27 +477,20 @@
       metaBox.textContent = `${data.target} — scanned ${new Date(data.scannedAt).toLocaleString()}`;
 
       summaryBox.innerHTML = '';
-      [['high', data.summary.high], ['medium', data.summary.medium], ['low', data.summary.low]].forEach(([sev, count]) => {
+      [['critical', data.summary.critical], ['high', data.summary.high], ['medium', data.summary.medium], ['low', data.summary.low]].forEach(([sev, count]) => {
         const chip = document.createElement('div');
-        chip.className = 'chip';
-        chip.innerHTML = `<div class="n">${count}</div><div class="l">${sev}</div>`;
+        chip.className = `chip ${sev}`;
+        chip.innerHTML = `<div class="n">${count || 0}</div><div class="l">${sev}</div>`;
         summaryBox.appendChild(chip);
       });
 
-      findingsList.innerHTML = '';
-      data.findings.forEach((f) => {
-        const el = document.createElement('div');
-        el.className = `finding ${severityClass(f.severity)}`;
-        const title = document.createElement('div');
-        title.className = 'ftitle';
-        title.textContent = f.header || f.check || f.label;
-        const detail = document.createElement('div');
-        detail.className = 'fdetail';
-        detail.textContent = f.detail;
-        el.appendChild(title);
-        el.appendChild(detail);
-        findingsList.appendChild(el);
-      });
+      currentFindings = (data.findings || []).slice().sort((a, b) =>
+        (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9)
+      );
+      activeFilter = 'actionable';
+      visibleCount = PAGE_SIZE;
+      renderFilters();
+      renderFindings();
 
       resultsBox.classList.remove('hidden');
     } catch (err) {
