@@ -69,8 +69,24 @@ CI runs this automatically on every push/PR via `.github/workflows/test.yml`.
 The backend serves both the frontend and the API, so one service hosts everything.
 `API_BASE` uses `window.location.origin`, so no frontend edit is needed when deploying.
 
+### Locking down `ALLOWED_ORIGINS` (CORS)
+
+`ALLOWED_ORIGINS` is a comma-separated list of **exact** origins (scheme + host + port,
+no trailing slash) permitted to call the API from a browser. It is read by `backend/server.js`
+and set as an environment variable on your host:
+
+- **Render:** `render.yaml` → `envVars` → `ALLOWED_ORIGINS`
+- **Railway / Docker / other host:** set `ALLOWED_ORIGINS` in the host's environment variables
+- **Local:** `backend/.env` (copied from `backend/.env.example`; not committed)
+
+Because the backend serves the frontend itself, same-origin requests need no CORS entry.
+**Leave `ALLOWED_ORIGINS` empty to deny all cross-origin browser calls** (the default here),
+or list your exact domains when serving the frontend separately, e.g.
+`https://ishield.co.ke,https://www.ishield.co.ke`. Never put `*` — that allows any site to
+drive scans through your API.
+
 - **Render** — click **New → Blueprint** and point at `render.yaml` (or import the repo).
-  The free tier is fine to start. Set `ALLOWED_ORIGINS` to your real domain.
+  The free tier is fine to start.
 - **Railway** — import the repo; `railway.json` sets the build/start commands and
   healthcheck automatically.
 - **Docker** — `docker build -t ishield . && docker run -p 5000:5000 ishield`.

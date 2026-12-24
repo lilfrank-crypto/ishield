@@ -29,7 +29,10 @@ app.use(helmet({
 app.use(express.json({ limit: '10kb' }));
 app.use(
   cors({
-    origin: ALLOWED_ORIGINS.length ? ALLOWED_ORIGINS : true
+    // Deny cross-origin browser calls by default. Only exact origins listed in
+    // ALLOWED_ORIGINS (comma-separated) are permitted. Same-origin requests —
+    // the normal UI served by this backend — are unaffected.
+    origin: ALLOWED_ORIGINS.length ? ALLOWED_ORIGINS : false
   })
 );
 

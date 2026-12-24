@@ -126,6 +126,14 @@ async function run() {
       assert.match(favicon.headers.get('content-type'), /^image\/jpeg/);
     });
 
+    // CORS: no allow-origin header when ALLOWED_ORIGINS is empty
+    const corsCheck = await fetch(`${BASE}/api/health`, {
+      headers: { Origin: 'https://evil.example.com' }
+    });
+    check('cross-origin request gets no Access-Control-Allow-Origin', () =>
+      assert.strictEqual(corsCheck.headers.get('access-control-allow-origin'), null)
+    );
+
     // Missing consent is rejected
     const noConsent = await post({ url: 'github.com' });
     check('scan without consent returns 403', () => assert.strictEqual(noConsent.status, 403));

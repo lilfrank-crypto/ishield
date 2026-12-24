@@ -15,8 +15,13 @@ services:
         value: '20'
       - key: PORT
         value: '5000'
+      # Exact origins allowed to call the API (comma-separated). Because this
+      # backend serves the frontend itself, same-origin works with no CORS.
+      # Replace with your real domain when you connect one, e.g.:
+      # value: 'https://ishield.co.ke,https://www.ishield.co.ke'
+      # Leave empty to deny all cross-origin browser calls.
       - key: ALLOWED_ORIGINS
-        value: 'https://ishield.onrender.com'
+        value: ''
       - key: CHECK_TIMEOUT_MS
         value: '8000'
       # To enable persistent scan history, add your Firebase service-account
