@@ -83,6 +83,12 @@
   .consent{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:#9BA0A6; margin:18px 0 20px;}
   .consent input{margin-top:3px; flex-shrink:0;}
   #error{color:var(--danger); font-size:13.5px; margin-top:10px;}
+  .notice{
+    margin-top:14px; padding:12px 14px; border:1px solid var(--cyan-dim);
+    background:rgba(79,195,232,0.06); border-radius:4px; font-size:13px;
+    color:#A7C6D2; line-height:1.55;
+  }
+  .notice code{color:var(--cyan); font-size:12.5px;}
   .results{margin-top:28px;}
   .meta{font-size:12.5px; color:var(--steel-dim); margin-bottom:16px;}
   .summary-row{display:flex; gap:10px; margin-bottom:18px;}
@@ -207,6 +213,7 @@
         </label>
         <button class="btn btn-primary" id="scanBtn" disabled style="width:100%;">Get Scanned</button>
         <div id="error"></div>
+        <div id="notice" class="notice hidden"></div>
         <div id="results" class="results hidden">
           <p id="meta" class="meta"></p>
           <div id="summary" class="summary-row"></div>
@@ -288,14 +295,17 @@
 </div>
 
 <script>
-  // Same-origin by default: works locally and on any deployed domain where
-  // the backend serves the frontend. Override only if hosting them separately.
+  // Same-origin by default (backend serves the frontend locally).
+  // On GitHub Pages (static only) there is no backend here. To enable live
+  // scans on this static site, set this to your deployed backend URL, e.g.
+  //   const API_BASE = "https://ishield.onrender.com";
   const API_BASE = window.location.origin;
 
   const urlInput = document.getElementById('urlInput');
   const consentCheck = document.getElementById('consentCheck');
   const scanBtn = document.getElementById('scanBtn');
   const errorBox = document.getElementById('error');
+  const noticeBox = document.getElementById('notice');
   const resultsBox = document.getElementById('results');
   const metaBox = document.getElementById('meta');
   const summaryBox = document.getElementById('summary');
@@ -370,6 +380,31 @@
       updateButtonState();
     }
   });
+
+  // GitHub Pages is static hosting: it can serve this website but cannot run
+  // the Node.js scan engine. Detect that up front and show a clear explanation
+  // instead of a broken button. Point API_BASE at a backend to enable live scans.
+  (async function detectBackend(){
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      const res = await fetch(`${API_BASE}/api/health`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('unhealthy');
+      const data = await res.json();
+      if (data && data.ok === true) return; // backend online
+      throw new Error('unhealthy');
+    } catch (_) {
+      noticeBox.innerHTML =
+        'Live scanning runs on the iShield engine, which needs a server. ' +
+        'This page is hosted as a static site on GitHub Pages, so the scan button is offline here. ' +
+        'To run a scan, start the app locally with <code>npm start</code> (then open ' +
+        '<code>http://localhost:5000</code>), or set <code>API_BASE</code> in this file to a deployed backend URL.';
+      noticeBox.classList.remove('hidden');
+      scanBtn.disabled = true;
+      scanBtn.textContent = 'Scanner Offline';
+    }
+  })();
 </script>
 </body>
 </html>

@@ -66,6 +66,26 @@ CI runs this automatically on every push/PR via `.github/workflows/test.yml`.
 
 ## Deploying
 
+### Website on GitHub Pages (static, default)
+
+The public marketing website is deployed automatically to
+**https://lilfrank-crypto.github.io/ishield/** on every push to `main` via
+`.github/workflows/pages.yml`. Only `frontend/index.html` and `frontend/assets/`
+are published — `admin.html` is excluded.
+
+GitHub Pages is **static hosting only**: it can serve the website but cannot run
+the Node.js scan engine. So on the Pages URL, the "Free Scan" button shows a
+clear "Scanner Offline" notice instead of an error. You have two ways to enable
+live scans for that site:
+
+1. **Run the full app locally** — `cd backend && npm start`, then open
+   `http://localhost:5000` (website + working scanner together).
+2. **Attach a backend to the Pages site** — deploy the backend to Render/Railway
+   (below), then set `API_BASE` at the top of the `<script>` in `frontend/index.html`
+   to that backend's URL and add the Pages origin to `ALLOWED_ORIGINS`.
+
+### Full app (website + scanner API) on a Node host
+
 The backend serves both the frontend and the API, so one service hosts everything.
 `API_BASE` uses `window.location.origin`, so no frontend edit is needed when deploying.
 
