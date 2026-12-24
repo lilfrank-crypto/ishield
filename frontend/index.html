@@ -166,7 +166,9 @@
   .contact-links{display:flex; gap:26px; align-items:center; flex-wrap:wrap;}
   .contact-links a{text-decoration:none; color:#EDEFF1; font-size:14.5px;}
 
-  footer{border-top:1px solid var(--line); padding:28px 0 40px; display:flex; justify-content:space-between; align-items:center; color:var(--steel-dim); font-size:13px;}
+  footer{border-top:1px solid var(--line); padding:28px 0 40px; display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap; color:var(--steel-dim); font-size:13px;}
+  .footer-meta{text-align:right; line-height:1.7;}
+  .footer-meta .privacy{font-size:12px; color:var(--steel-dim); opacity:0.8;}
   footer .brand img{width:20px; height:20px;}
   footer .brand .wordmark{font-size:14px;}
 
@@ -180,6 +182,7 @@
     .service-row:nth-child(even) .srow-num{text-align:left; order:0;}
     .navlinks{display:none;}
     .statement blockquote{font-size:22px;}
+    .footer-meta{text-align:left;}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto;}
@@ -318,7 +321,10 @@
       <img src="./assets/shield-icon.jpg" alt="iShield">
       <span class="wordmark">iSHIELD</span>
     </div>
-    <span>Mombasa, Kenya</span>
+    <div class="footer-meta">
+      <div>© 2026 Frank Enterprises. All rights reserved. · Mombasa, Kenya</div>
+      <div class="privacy">Anonymous usage analytics only — no advertising or tracking cookies.</div>
+    </div>
   </footer>
 </div>
 
