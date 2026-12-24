@@ -66,6 +66,23 @@ CI runs this automatically on every push/PR via `.github/workflows/test.yml`.
 
 ## Deploying
 
+### Vercel (full app: website + scanner API)
+
+The repo is Vercel-ready via `vercel.json` and `backend/api/index.js` (which exports the
+Express app to `@vercel/node`). `frontend/**` is bundled with the function via `includeFiles`.
+
+1. Push this repo to GitHub, then on [vercel.com](https://vercel.com) click **Add New → Project**
+   and import `lilfrank-crypto/ishield` (keep the default project root = repository root).
+2. Vercel auto-detects `vercel.json`; click **Deploy**. No build command or env vars are
+   required for the app to run (storage falls back to in-memory).
+3. Optional: set `ALLOWED_ORIGINS` to your Vercel domain if you serve a frontend from a
+   different origin. Same-origin needs no CORS entry.
+
+> **Free-tier note:** Vercel Hobby serverless functions have a max execution time (~10s by
+> default; configurable up to 60s on Pro via `"maxDuration"` in `vercel.json`). A full scan of a
+> large site can take 10s+, so some scans may time out on the free tier. Set `"maxDuration": 60`
+> in `vercel.json` if you're on Pro, or use a always-on Node host for heavy scans.
+
 ### Website on GitHub Pages (static, default)
 
 The public marketing website is deployed automatically to

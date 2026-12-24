@@ -179,11 +179,15 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on our end.' });
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`iShield scanner API listening on port ${PORT} (storage: ${mode})`);
-});
+// Export the app for serverless hosts (Vercel). Only bind a port when run directly.
+module.exports = app;
 
-process.on('SIGTERM', () => server.close(() => process.exit(0)));
-process.on('SIGINT', () => server.close(() => process.exit(0)));
+if (require.main === module) {
+  const server = app.listen(PORT, () => {
+    console.log(`iShield scanner API listening on port ${PORT} (storage: ${mode})`);
+  });
+  process.on('SIGTERM', () => server.close(() => process.exit(0)));
+  process.on('SIGINT', () => server.close(() => process.exit(0)));
+}
 
 module.exports = app;
