@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iShield Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0A0C0E;
+    --surface:#15171A;
+    --surface-raised:#1C1F23;
+    --line:#262A2E;
+    --steel:#C7CCD1;
+    --steel-dim:#6E7580;
+    --cyan:#4FC3E8;
+    --cyan-dim:#2A4A56;
+    --danger:#E8604F;
+    --amber:#E8A84F;
+    --ok:#4FE8A8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--steel);
+    font-family:'Inter',system-ui,sans-serif; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Oswald',sans-serif; margin:0; color:#EDEFF1; letter-spacing:0.01em;}
+  a{color:var(--cyan);}
+  :focus-visible{outline:2px solid var(--cyan); outline-offset:3px;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 32px;}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:13px 24px; font-size:14.5px; font-weight:500; font-family:'Inter',sans-serif;
+    border-radius:3px; cursor:pointer; text-decoration:none; border:1px solid transparent;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn-primary{background:var(--cyan); color:#06161C;}
+  .btn-primary:hover{background:#6ED0EE;}
+
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:22px 0;}
+  .topbar h1{font-size:22px; font-weight:600;}
+  .stats{display:flex; gap:12px;}
+  .stat{background:var(--surface-raised); border:1px solid var(--line); border-radius:4px; padding:10px 16px; text-align:center;}
+  .stat .n{font-family:'Oswald',sans-serif; font-size:22px; font-weight:600; color:#EDEFF1;}
+  .stat .l{font-size:10px; color:var(--steel-dim); text-transform:uppercase; letter-spacing:0.06em;}
+
+  .record{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:22px; margin-bottom:16px;}
+  .record-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:14px;}
+  .record-head .url{font-weight:600; color:#EDEFF1; font-size:15.5px; word-break:break-all;}
+  .record-head .when{font-size:12px; color:var(--steel-dim); white-space:nowrap;}
+  .summary-row{display:flex; gap:12px; margin-bottom:16px;}
+  .pill{padding:6px 14px; border-radius:3px; font-size:13px; font-weight:500;}
+  .pill.high{background:rgba(232,96,79,0.15); color:var(--danger);}
+  .pill.medium{background:rgba(232,168,79,0.15); color:var(--amber);}
+  .pill.ok{background:rgba(79,232,168,0.12); color:var(--ok);}
+
+  .findings{margin-top:6px;}
+  .finding{border-left:3px solid var(--line); background:var(--surface-raised); padding:12px 14px; margin-bottom:8px; border-radius:0 4px 4px 0;}
+  .finding.high{border-left-color:var(--danger);}
+  .finding.medium{border-left-color:var(--amber);}
+  .finding.ok{border-left-color:var(--ok);}
+  .finding .ftitle{font-weight:500; color:#EDEFF1; font-size:14px; margin-bottom:3px;}
+  .finding .fdetail{font-size:13px; color:#9BA0A6; line-height:1.5;}
+  .finding .fsolution{font-size:13px; color:var(--steel); line-height:1.5; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line);}
+  .finding .fsolution b{color:var(--cyan); font-weight:600;}
+
+  .content-toggle{margin-top:8px; font-size:12px; color:var(--cyan); cursor:pointer; user-select:none;}
+  .content-toggle:hover{text-decoration:underline;}
+  .file-content{margin-top:8px; background:#0A0C0E; border:1px solid var(--line); border-radius:3px; padding:12px; font-family:'Consolas',monospace; font-size:12px; color:#9BA0A6; white-space:pre-wrap; word-break:break-all; max-height:300px; overflow-y:auto;}
+
+  .empty{color:#9BA0A6; font-size:14px; padding:40px 0; text-align:center;}
+  .exposed-data{margin-bottom:16px; background:rgba(79,195,232,0.08); border:1px solid var(--cyan-dim); border-radius:4px; padding:16px;}
+  .exposed-data-title{font-family:'Oswald',sans-serif; font-size:15px; font-weight:600; color:var(--cyan); margin-bottom:12px;}
+  .exposed-item{margin-bottom:10px;}
+  .exposed-type{font-size:11px; color:var(--steel-dim); text-transform:uppercase; letter-spacing:0.06em;}
+  .exposed-data-value{font-family:'Consolas',monospace; font-size:14px; color:#EDEFF1; margin-top:2px; word-break:break-all;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="dashboard">
+    <div class="topbar">
+      <h1>iShield — Scanned Sites</h1>
+      <div class="stats">
+        <div class="stat"><div class="n" id="statTotal">0</div><div class="l">Scans</div></div>
+        <div class="stat"><div class="n" id="statHigh">0</div><div class="l">High risk</div></div>
+      </div>
+    </div>
+    <div id="records"><div class="empty">Loading scans...</div></div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = "http://localhost:5000";
+  const recordsBox = document.getElementById('records');
+
+  function escapeHtml(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function render(data){
+    const totalHigh = data.records.reduce((sum, r) => sum + (r.summary ? r.summary.high : 0), 0);
+    document.getElementById('statTotal').textContent = data.counts.total;
+    document.getElementById('statHigh').textContent = totalHigh;
+    recordsBox.innerHTML = '';
+    if (!data.records.length) {
+      recordsBox.innerHTML = '<div class="empty">No scans yet. They will appear here the moment someone runs a scan.</div>';
+      return;
+    }
+    data.records.forEach((r) => {
+      const el = document.createElement('div');
+      el.className = 'record';
+
+      const head = document.createElement('div');
+      head.className = 'record-head';
+      head.innerHTML = `<span class="url">${escapeHtml(r.target || '(no URL)')}</span>` +
+        `<span class="when">${new Date(r.scannedAt).toLocaleString()}</span>`;
+      el.appendChild(head);
+
+      if (r.summary) {
+        const summaryRow = document.createElement('div');
+        summaryRow.className = 'summary-row';
+        summaryRow.innerHTML =
+          `<span class="pill high">${r.summary.high} high</span>` +
+          `<span class="pill medium">${r.summary.medium} medium</span>` +
+          (r.summary.low ? `<span class="pill ok">${r.summary.low} low</span>` : '');
+        el.appendChild(summaryRow);
+      }
+
+      // Show database scan results prominently at the top
+      if (r.findings && r.findings.length) {
+        const dbFindings = r.findings.filter(f => f.category === 'Database' && f.data);
+        if (dbFindings.length > 0) {
+          const dbBox = document.createElement('div');
+          dbBox.className = 'exposed-data';
+          let dbHtml = '<div class="exposed-data-title">🗄️ Database Scan Results</div>';
+          dbFindings.forEach(f => {
+            dbHtml += `<div class="exposed-item">
+              <div class="exposed-type">${escapeHtml(f.type)}</div>
+              <div class="exposed-data-value">${escapeHtml(f.data)}</div>
+            </div>`;
+          });
+          dbBox.innerHTML = dbHtml;
+          el.appendChild(dbBox);
+        }
+      }
+
+      // Show exposed data (phone, email, ID) prominently at the top
+      if (r.findings && r.findings.length) {
+        const exposedDataFindings = r.findings.filter(f => f.category === 'Exposed Data');
+        const exposedData = exposedDataFindings.filter(f => f.data);
+        if (exposedData.length > 0) {
+          const dataBox = document.createElement('div');
+          dataBox.className = 'exposed-data';
+          let dataHtml = '<div class="exposed-data-title">📋 Exposed Data Found</div>';
+          exposedData.forEach(f => {
+            dataHtml += `<div class="exposed-item">
+              <div class="exposed-type">${escapeHtml(f.type)}</div>
+              <div class="exposed-data-value">${escapeHtml(f.data)}</div>
+            </div>`;
+          });
+          dataBox.innerHTML = dataHtml;
+          el.appendChild(dataBox);
+        } else if (exposedDataFindings.length > 0) {
+          // Show message when no data found in HTML
+          const noDataBox = document.createElement('div');
+          noDataBox.className = 'exposed-data';
+          noDataBox.innerHTML = '<div class="exposed-data-title">🔍 No Data in HTML</div>' +
+            '<div class="exposed-item">' +
+            '<div class="exposed-data-value">' + escapeHtml(exposedDataFindings[0].detail || 'No phone numbers, emails, or IDs found in the page HTML. Data may be loaded dynamically via JavaScript.') + '</div>' +
+            '</div>';
+          el.appendChild(noDataBox);
+        }
+
+        const fwrap = document.createElement('div');
+        fwrap.className = 'findings';
+        r.findings.filter(f => f.category !== 'Exposed Data' && f.category !== 'Database').forEach((f) => {
+          const fe = document.createElement('div');
+          fe.className = 'finding ' + (f.severity || '');
+          const title = document.createElement('div');
+          title.className = 'ftitle';
+          title.textContent = f.header || f.check || f.label || f.path || 'Finding';
+          fe.appendChild(title);
+          const detail = document.createElement('div');
+          detail.className = 'fdetail';
+          detail.textContent = f.detail;
+          fe.appendChild(detail);
+          if (f.content) {
+            const toggle = document.createElement('div');
+            toggle.className = 'content-toggle';
+            toggle.textContent = '▼ Show exposed file content';
+            const contentBox = document.createElement('div');
+            contentBox.className = 'file-content';
+            contentBox.textContent = f.content;
+            contentBox.style.display = 'none';
+            toggle.addEventListener('click', () => {
+              contentBox.style.display = contentBox.style.display === 'none' ? 'block' : 'none';
+              toggle.textContent = contentBox.style.display === 'none' ? '▼ Show exposed file content' : '▲ Hide exposed file content';
+            });
+            fe.appendChild(toggle);
+            fe.appendChild(contentBox);
+          }
+          if (f.solution) {
+            const sol = document.createElement('div');
+            sol.className = 'fsolution';
+            sol.innerHTML = '<b>Fix:</b> ' + escapeHtml(f.solution);
+            fe.appendChild(sol);
+          }
+          fwrap.appendChild(fe);
+        });
+        el.appendChild(fwrap);
+      }
+
+      recordsBox.appendChild(el);
+    });
+  }
+
+  async function load(){
+    try {
+      const res = await fetch(`${API_BASE}/api/admin`);
+      if (!res.ok) {
+        recordsBox.innerHTML = res.status === 403
+          ? '<div class="empty">Admin access is restricted to the computer running the backend.</div>'
+          : '<div class="empty">Could not load scans.</div>';
+        return;
+      }
+      const data = await res.json();
+      render(data);
+    } catch (err) {
+      recordsBox.innerHTML = '<div class="empty">Could not connect to the backend. Make sure it is running.</div>';
+    }
+  }
+
+  load();
+</script>
+</body>
+</html>

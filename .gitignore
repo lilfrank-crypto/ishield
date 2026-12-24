@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Secrets - never commit
+.env
+serviceAccountKey.json
+*serviceAccountKey*.json
+*.pem
+
+# Local scan reports
+ishield-report/
+
+# OS / editor
+.DS_Store
+Thumbs.db

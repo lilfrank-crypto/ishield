@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iShield by Frank Enterprises — Find the crack before someone else does</title>
+<meta name="description" content="Passive security scanning and hardening for websites, built by Frank Enterprises.">
+<link rel="icon" href="./assets/shield-icon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0A0C0E;
+    --surface:#15171A;
+    --surface-raised:#1C1F23;
+    --line:#262A2E;
+    --steel:#C7CCD1;
+    --steel-dim:#6E7580;
+    --cyan:#4FC3E8;
+    --cyan-dim:#2A4A56;
+    --danger:#E8604F;
+    --amber:#E8A84F;
+    --ok:#4FE8A8;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; scroll-padding-top:24px;}
+  body{
+    margin:0; background:var(--bg); color:var(--steel);
+    font-family:'Inter',system-ui,sans-serif; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Oswald',sans-serif; margin:0; color:#EDEFF1; letter-spacing:0.01em;}
+  a{color:var(--cyan);}
+  :focus-visible{outline:2px solid var(--cyan); outline-offset:3px;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  /* fracture divider — a cracked line instead of a plain rule */
+  .fracture{width:100%; height:28px; display:block;}
+  .fracture path{stroke:var(--line); stroke-width:1.5; fill:none;}
+
+  nav.top{display:flex; align-items:center; justify-content:space-between; padding:26px 0;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand img{width:34px; height:34px; object-fit:contain; display:block;}
+  .brand .wordmark{font-family:'Oswald',sans-serif; font-weight:600; font-size:19px; color:#EDEFF1; letter-spacing:0.02em;}
+  .brand .tagline{font-size:11px; color:var(--steel-dim); margin-top:1px;}
+  .navlinks{display:flex; gap:34px; align-items:center;}
+  .navlinks a{color:var(--steel); text-decoration:none; font-size:14.5px;}
+  .navlinks a:hover{color:#EDEFF1;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:13px 24px; font-size:14.5px; font-weight:500; font-family:'Inter',sans-serif;
+    border-radius:3px; cursor:pointer; text-decoration:none; border:1px solid transparent;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn-primary{background:var(--cyan); color:#06161C;}
+  .btn-primary:hover{background:#6ED0EE;}
+  .btn-primary:disabled{background:#2A3236; color:#5A6166; cursor:not-allowed;}
+  .btn-line{background:transparent; color:#EDEFF1; border-color:var(--line);}
+  .btn-line:hover{border-color:var(--steel-dim);}
+
+  /* hero */
+  .hero{padding:72px 0 56px; display:grid; grid-template-columns:1.15fr 0.85fr; gap:56px; align-items:center;}
+  .hero h1{font-size:46px; line-height:1.14; font-weight:600; max-width:620px;}
+  .hero p.lede{font-size:17px; color:#A7ACB2; max-width:480px; margin-top:20px; line-height:1.65;}
+  .hero .ctas{display:flex; gap:14px; margin-top:32px;}
+  .hero-art{display:flex; justify-content:center;}
+  .hero-art img{width:100%; max-width:320px; filter:drop-shadow(0 0 60px rgba(79,195,232,0.08));}
+
+  /* live scan — the proof, given the most visual weight on the page */
+  .scan-section{padding:8px 0 88px;}
+  .scan-panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:6px;
+    padding:40px; display:grid; grid-template-columns:0.9fr 1.1fr; gap:48px;
+  }
+  .scan-panel h2{font-size:28px; font-weight:600; margin-bottom:12px;}
+  .scan-panel .sub{color:#9BA0A6; font-size:15px; line-height:1.6; max-width:380px;}
+  .scan-form input[type=text]{
+    width:100%; padding:15px 16px; font-size:15.5px; background:var(--surface-raised);
+    border:1px solid var(--line); color:#EDEFF1; border-radius:3px; font-family:'Inter',sans-serif;
+  }
+  .scan-form input[type=text]:focus{border-color:var(--cyan);}
+  .consent{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:#9BA0A6; margin:18px 0 20px;}
+  .consent input{margin-top:3px; flex-shrink:0;}
+  #error{color:var(--danger); font-size:13.5px; margin-top:10px;}
+  .results{margin-top:28px;}
+  .meta{font-size:12.5px; color:var(--steel-dim); margin-bottom:16px;}
+  .summary-row{display:flex; gap:10px; margin-bottom:18px;}
+  .chip{flex:1; background:var(--surface-raised); border:1px solid var(--line); border-radius:4px; padding:12px; text-align:center;}
+  .chip .n{font-family:'Oswald',sans-serif; font-size:24px; font-weight:600; color:#EDEFF1;}
+  .chip .l{font-size:10.5px; color:var(--steel-dim); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;}
+  .finding{border-left:3px solid var(--line); background:var(--surface-raised); padding:14px 16px; margin-bottom:8px; border-radius:0 4px 4px 0;}
+  .finding.high{border-left-color:var(--danger);}
+  .finding.medium{border-left-color:var(--amber);}
+  .finding.ok{border-left-color:var(--ok);}
+  .finding .ftitle{font-weight:500; color:#EDEFF1; font-size:14.5px; margin-bottom:3px;}
+  .finding .fdetail{font-size:13.5px; color:#9BA0A6; line-height:1.5;}
+  .hidden{display:none;}
+
+  /* services — alternating rows, not a repeated card grid */
+  .services{padding:12px 0 56px;}
+  .services h2{font-size:30px; font-weight:600; margin-bottom:48px;}
+  .service-row{display:grid; grid-template-columns:0.5fr 1fr; gap:48px; padding:36px 0; border-top:1px solid var(--line);}
+  .service-row:nth-child(even){grid-template-columns:1fr 0.5fr;}
+  .service-row:nth-child(even) .srow-num{order:2; text-align:right;}
+  .srow-num{font-family:'Oswald',sans-serif; font-size:15px; color:var(--steel-dim);}
+  .srow-body h3{font-size:22px; font-weight:600; margin-bottom:10px;}
+  .srow-body p{font-size:15px; color:#9BA0A6; line-height:1.65; max-width:520px; margin:0;}
+
+  /* why it matters */
+  .statement{padding:12px 0 96px;}
+  .statement blockquote{
+    margin:0; font-family:'Oswald',sans-serif; font-size:28px; font-weight:500;
+    color:#EDEFF1; line-height:1.45; max-width:760px; border-left:2px solid var(--cyan); padding-left:28px;
+  }
+  .statement p.follow{color:#9BA0A6; font-size:15px; max-width:620px; margin-top:20px; margin-left:30px; line-height:1.65;}
+
+  /* portfolio */
+  .portfolio{padding:12px 0 96px;}
+  .portfolio h2{font-size:26px; font-weight:600; margin-bottom:32px;}
+  .pf-row{display:flex; justify-content:space-between; align-items:baseline; padding:18px 0; border-top:1px solid var(--line); gap:24px;}
+  .pf-row:last-child{border-bottom:1px solid var(--line);}
+  .pf-name{font-family:'Oswald',sans-serif; font-size:18px; color:#EDEFF1; font-weight:500;}
+  .pf-desc{font-size:14px; color:var(--steel-dim); text-align:right;}
+
+  /* contact */
+  .contact{padding:12px 0 72px;}
+  .contact-panel{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:40px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px;}
+  .contact-panel h2{font-size:24px; font-weight:600; margin-bottom:6px;}
+  .contact-panel p{color:#9BA0A6; font-size:14.5px; margin:0;}
+  .contact-links{display:flex; gap:26px; align-items:center; flex-wrap:wrap;}
+  .contact-links a{text-decoration:none; color:#EDEFF1; font-size:14.5px;}
+
+  footer{border-top:1px solid var(--line); padding:28px 0 40px; display:flex; justify-content:space-between; align-items:center; color:var(--steel-dim); font-size:13px;}
+  footer .brand img{width:20px; height:20px;}
+  footer .brand .wordmark{font-size:14px;}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr; gap:36px; padding-top:48px;}
+    .hero h1{font-size:34px;}
+    .hero-art{order:-1;}
+    .hero-art img{max-width:220px;}
+    .scan-panel{grid-template-columns:1fr; padding:28px;}
+    .service-row, .service-row:nth-child(even){grid-template-columns:1fr; gap:10px;}
+    .service-row:nth-child(even) .srow-num{text-align:left; order:0;}
+    .navlinks{display:none;}
+    .statement blockquote{font-size:22px;}
+    .pf-row{flex-direction:column; align-items:flex-start; gap:4px;}
+    .pf-desc{text-align:left;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .btn{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="top">
+    <div class="brand">
+      <img src="./assets/shield-icon.jpg" alt="iShield">
+      <div>
+        <div class="wordmark">iSHIELD</div>
+        <div class="tagline">by Frank Enterprises</div>
+      </div>
+    </div>
+    <div class="navlinks">
+      <a href="#scan">Free Scan</a>
+      <a href="#services">Services</a>
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a href="#scan" class="btn btn-primary">Scan My Site</a>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <h1>Every shield has a crack. iShield finds yours before someone else does.</h1>
+      <p class="lede">We build websites and web apps, then test them the way an attacker would — passively, without touching anything that isn't already public. You get a plain-language report and a fix plan.</p>
+      <div class="ctas">
+        <a href="#scan" class="btn btn-primary">Run a Free Scan</a>
+        <a href="#services" class="btn btn-line">What We Do</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="./assets/shield-lockup.jpg" alt="iShield by Frank Enterprises logo">
+    </div>
+  </section>
+
+</div>
+
+<svg class="fracture" viewBox="0 0 1180 28" preserveAspectRatio="none"><path d="M0,14 L420,14 L460,4 L500,22 L540,14 L1180,14"/></svg>
+
+<div class="wrap">
+  <section class="scan-section" id="scan">
+    <div class="scan-panel">
+      <div>
+        <h2>Check your own exposure</h2>
+        <p class="sub">A passive scan of security headers, HTTPS/TLS status, and commonly exposed config files. No login attempts, no exploitation — only scan sites you own or are authorized to test.</p>
+      </div>
+      <div class="scan-form">
+        <input type="text" id="urlInput" placeholder="yourwebsite.com" aria-label="Website to scan">
+        <label class="consent">
+          <input type="checkbox" id="consentCheck">
+          <span>I confirm I own this website, or have explicit permission from the owner, to run this scan.</span>
+        </label>
+        <button class="btn btn-primary" id="scanBtn" disabled style="width:100%;">Get Scanned</button>
+        <div id="error"></div>
+        <div id="results" class="results hidden">
+          <p id="meta" class="meta"></p>
+          <div id="summary" class="summary-row"></div>
+          <div id="findingsList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<svg class="fracture" viewBox="0 0 1180 28" preserveAspectRatio="none"><path d="M0,14 L700,14 L740,24 L780,6 L820,14 L1180,14"/></svg>
+
+<div class="wrap">
+  <section class="services" id="services">
+    <h2>What we do</h2>
+
+    <div class="service-row">
+      <div class="srow-num">Build</div>
+      <div class="srow-body">
+        <h3>Web Development</h3>
+        <p>Custom websites and web apps — React, Node.js, Python/FastAPI — with M-Pesa payment integration built in where you need it. Built clean from the start, not patched later.</p>
+      </div>
+    </div>
+
+    <div class="service-row">
+      <div class="srow-num">Audit</div>
+      <div class="srow-body">
+        <h3>Security Review &amp; Hardening</h3>
+        <p>A plain-language audit of your site's common exposure points — exposed config files, weak authentication, outdated dependencies, missing encryption — with a fix plan, implemented if you want.</p>
+      </div>
+    </div>
+
+    <div class="service-row">
+      <div class="srow-num">Maintain</div>
+      <div class="srow-body">
+        <h3>Ongoing Support</h3>
+        <p>Maintenance, updates, and monitoring after launch so your site doesn't quietly fall behind while you focus on running the business.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<svg class="fracture" viewBox="0 0 1180 28" preserveAspectRatio="none"><path d="M0,14 L260,14 L300,22 L340,6 L380,14 L1180,14"/></svg>
+
+<div class="wrap">
+  <section class="statement">
+    <blockquote>A website built in a weekend can still take weeks to secure properly.</blockquote>
+    <p class="follow">We help you launch fast without skipping the parts that protect your customers' data and your reputation.</p>
+  </section>
+
+  <section class="portfolio" id="work">
+    <h2>Recent work</h2>
+    <div class="pf-row"><span class="pf-name">ConnectGlobal</span><span class="pf-desc">Social platform with Firebase &amp; M-Pesa</span></div>
+    <div class="pf-row"><span class="pf-name">MarketPulse</span><span class="pf-desc">Real-time trading signal dashboard</span></div>
+    <div class="pf-row"><span class="pf-name">SokoUni</span><span class="pf-desc">Student marketplace app</span></div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="contact-panel">
+      <div>
+        <h2>Ready to build something?</h2>
+        <p>Or want a free check on your current site?</p>
+      </div>
+      <div class="contact-links">
+        <a href="tel:0115010014">0115010014</a>
+        <a href="mailto:frankenterprise84@gmail.com">frankenterprise84@gmail.com</a>
+        <a href="#scan" class="btn btn-primary">Run a Free Scan</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="brand">
+      <img src="./assets/shield-icon.jpg" alt="iShield">
+      <span class="wordmark">iSHIELD</span>
+    </div>
+    <span>Mombasa, Kenya</span>
+  </footer>
+</div>
+
+<script>
+  // Point this at your deployed backend before going live.
+  const API_BASE = "http://localhost:5000";
+
+  const urlInput = document.getElementById('urlInput');
+  const consentCheck = document.getElementById('consentCheck');
+  const scanBtn = document.getElementById('scanBtn');
+  const errorBox = document.getElementById('error');
+  const resultsBox = document.getElementById('results');
+  const metaBox = document.getElementById('meta');
+  const summaryBox = document.getElementById('summary');
+  const findingsList = document.getElementById('findingsList');
+
+  function updateButtonState(){
+    scanBtn.disabled = !(urlInput.value.trim().length > 2 && consentCheck.checked);
+  }
+  urlInput.addEventListener('input', updateButtonState);
+  consentCheck.addEventListener('change', updateButtonState);
+
+  function severityClass(sev){
+    if (sev === 'high' || sev === 'error') return 'high';
+    if (sev === 'medium') return 'medium';
+    if (sev === 'ok') return 'ok';
+    return '';
+  }
+
+  scanBtn.addEventListener('click', async () => {
+    errorBox.textContent = '';
+    resultsBox.classList.add('hidden');
+    scanBtn.disabled = true;
+    scanBtn.textContent = 'Scanning…';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/scan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: urlInput.value.trim(),
+          confirmedOwnership: consentCheck.checked
+        })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errorBox.textContent = data.error || 'Something went wrong.';
+        return;
+      }
+
+      metaBox.textContent = `${data.target} — scanned ${new Date(data.scannedAt).toLocaleString()}`;
+
+      summaryBox.innerHTML = '';
+      [['high', data.summary.high], ['medium', data.summary.medium], ['low', data.summary.low]].forEach(([sev, count]) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.innerHTML = `<div class="n">${count}</div><div class="l">${sev}</div>`;
+        summaryBox.appendChild(chip);
+      });
+
+      findingsList.innerHTML = '';
+      data.findings.forEach((f) => {
+        const el = document.createElement('div');
+        el.className = `finding ${severityClass(f.severity)}`;
+        const title = document.createElement('div');
+        title.className = 'ftitle';
+        title.textContent = f.header || f.check || f.label;
+        const detail = document.createElement('div');
+        detail.className = 'fdetail';
+        detail.textContent = f.detail;
+        el.appendChild(title);
+        el.appendChild(detail);
+        findingsList.appendChild(el);
+      });
+
+      resultsBox.classList.remove('hidden');
+    } catch (err) {
+      errorBox.textContent = `Could not reach the scanner API (${API_BASE}). Is the backend running and is the URL above correct?`;
+    } finally {
+      scanBtn.disabled = false;
+      scanBtn.textContent = 'Get Scanned';
+      updateButtonState();
+    }
+  });
+</script>
+</body>
+</html>
