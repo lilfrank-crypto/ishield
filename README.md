@@ -68,8 +68,9 @@ CI runs this automatically on every push/PR via `.github/workflows/test.yml`.
 
 ### Vercel (full app: website + scanner API)
 
-The repo is Vercel-ready via `vercel.json` and `backend/api/index.js` (which exports the
-Express app to `@vercel/node`). `frontend/**` is bundled with the function via `includeFiles`.
+The repo is Vercel-ready via `vercel.json` and `api/index.js` (which exports the
+Express app to `@vercel/node`). `frontend/**` is bundled with the function via `includeFiles`,
+and `maxDuration` is set to 60s.
 
 1. Push this repo to GitHub, then on [vercel.com](https://vercel.com) click **Add New → Project**
    and import `lilfrank-crypto/ishield` (keep the default project root = repository root).
@@ -78,10 +79,9 @@ Express app to `@vercel/node`). `frontend/**` is bundled with the function via `
 3. Optional: set `ALLOWED_ORIGINS` to your Vercel domain if you serve a frontend from a
    different origin. Same-origin needs no CORS entry.
 
-> **Free-tier note:** Vercel Hobby serverless functions have a max execution time (~10s by
-> default; configurable up to 60s on Pro via `"maxDuration"` in `vercel.json`). A full scan of a
-> large site can take 10s+, so some scans may time out on the free tier. Set `"maxDuration": 60`
-> in `vercel.json` if you're on Pro, or use a always-on Node host for heavy scans.
+> **Free-tier note:** `vercel.json` sets `"maxDuration": 60` so scans of larger sites can finish.
+> On Vercel Hobby, function duration may be capped lower than 60s depending on your plan — if
+> heavy scans time out, upgrade or use an always-on Node host.
 
 ### Website on GitHub Pages (static, default)
 
