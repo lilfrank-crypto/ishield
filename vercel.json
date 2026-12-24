@@ -1,15 +1,12 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "backend/api/index.js",
-      "use": "@vercel/node",
-      "config": {
-        "includeFiles": "frontend/**"
-      }
-    }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index" }
   ],
-  "routes": [
-    { "src": "/(.*)", "dest": "backend/api/index.js" }
-  ]
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "frontend/**",
+      "maxDuration": 60
+    }
+  }
 }
