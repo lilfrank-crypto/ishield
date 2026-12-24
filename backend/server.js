@@ -155,7 +155,10 @@ app.get('/api/admin', localOnly, async (req, res) => {
   }
 });
 
-const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+// Resolve frontend from either layout: sibling folder (dev) or subfolder (deploy).
+const fs = require('fs');
+const FRONTEND_DIR = [path.join(__dirname, 'frontend'), path.join(__dirname, '..', 'frontend')]
+  .find((d) => fs.existsSync(path.join(d, 'index.html'))) || path.join(__dirname, '..', 'frontend');
 app.get('/favicon.ico', (req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'assets', 'shield-icon.jpg'));
 });
